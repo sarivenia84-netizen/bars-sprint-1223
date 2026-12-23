@@ -2,8 +2,9 @@ import { BPS, runBars, type BarsState, type BuyInput, type OrderInput, type Posi
 
 const LOOKBACK = 12;
 const TOP_N = 3;
-const REBAL_EVERY = 6;
-const STOP_PCT = 0.06;
+const REBAL_EVERY = 12;
+const STOP_PCT = 0.12;
+const MIN_MOM = 0.01;
 const MAX_SLIPPAGE_BPS = 500;
 
 const closes = new Map<string, number[]>();
@@ -34,7 +35,7 @@ function topTarget(): string[] {
   const ranked = state_hello_symbols();
   const scored = ranked
     .map((sym) => ({ sym, m: momentum(sym) }))
-    .filter((x) => x.m !== null && x.m > 0)
+    .filter((x) => x.m !== null && x.m > MIN_MOM)
     .sort((a, b) => (b.m as number) - (a.m as number));
   return scored.slice(0, TOP_N).map((x) => x.sym);
 }
